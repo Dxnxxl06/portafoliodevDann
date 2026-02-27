@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>devDann | Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --xp-blue: #0a246a;
+    --xp-title: #1c5aab;
+    --xp-light: #d4e5f7;
+    --xp-border-light: #ffffff;
+    --xp-border-dark: #0a246a;
+    --xp-gray: #ece9d8;
+    --xp-gray2: #d4d0c8;
+    --xp-green: #00ff41;
+    --xp-cyan: #00e5ff;
+    --xp-yellow: #ffe500;
+    --terminal-bg: #0d0d0d;
+    --terminal-green: #00ff41;
+    --terminal-dim: #00802a;
+    --win-bg: #3a6ea5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--win-bg);
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, #1a4a8a 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, #0a2d6e 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* ======= TASKBAR ======= */
+  .taskbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 38px;
+    background: linear-gradient(to bottom, #1f5ab9 0%, #1a4fa8 3%, #245db0 6%, #1a4898 100%);
+    border-top: 2px solid #3a7bd5;
+    display: flex;
+    align-items: center;
+    z-index: 9999;
+    padding: 0 4px;
+    gap: 6px;
+  }
+
+  .start-btn {
+    background: linear-gradient(to bottom, #5ea832 0%, #3d8b00 50%, #2e7000 100%);
+    border: 1px solid #1a5200;
+    border-radius: 0 12px 12px 0;
+    padding: 3px 14px 3px 10px;
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: inset 0 1px rgba(255,255,255,0.3), 0 0 6px rgba(0,0,0,0.5);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .start-btn:hover { filter: brightness(1.1); }
+
+  .taskbar-items {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .taskbar-item {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 3px;
+    padding: 2px 10px;
+    color: white;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .taskbar-item:hover { background: rgba(255,255,255,0.2); }
+  .taskbar-item.taskbar-active {
+    background: rgba(0,0,0,0.3);
+    border-color: rgba(255,255,255,0.5);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .taskbar-clock {
+    color: white;
+    font-size: 12px;
+    padding: 0 10px;
+    background: rgba(0,0,0,0.2);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    border-left: 1px solid rgba(255,255,255,0.1);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* ======= XP WINDOW ======= */
+  .window {
+    background: var(--xp-gray);
+    border: 2px solid;
+    border-color: var(--xp-border-light) var(--xp-border-dark) var(--xp-border-dark) var(--xp-border-light);
+    box-shadow: 4px 4px 10px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.7);
+    margin-bottom: 20px;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+  }
+
+  .window-titlebar {
+    background: linear-gradient(to bottom, #0f4ab8 0%, #1157d2 8%, #1562d6 40%, #0e4db8 70%, #0a3da0 100%);
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px 6px 0 0;
+    user-select: none;
+  }
+
+  .window-controls {
+    display: flex;
+    gap: 3px;
+    margin-left: auto;
+  }
+
+  .win-btn {
+    width: 21px; height: 21px;
+    border: 1px solid rgba(0,0,0,0.4);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: black;
+  }
+
+  .win-btn.minimize { background: linear-gradient(to bottom, #f0e070, #c8a800); }
+  .win-btn.maximize { background: linear-gradient(to bottom, #90d070, #4a9a00); }
+  .win-btn.close { background: linear-gradient(to bottom, #f07070, #c80000); color: white; }
+  .win-btn:hover { filter: brightness(1.2); }
+
+  .window-title {
+    color: white;
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .window-icon { font-size: 16px; }
+
+  .window-body {
+    padding: 12px;
+  }
+
+  /* ======= TERMINAL STYLE ======= */
+  .terminal {
+    background: var(--terminal-bg);
+    color: var(--terminal-green);
+    font-family: 'Share Tech Mono', monospace;
+    padding: 16px;
+    border: 1px solid #1a4a00;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 15px rgba(0,255,65,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .terminal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .terminal-line {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+
+  .prompt { color: var(--xp-cyan); }
+  .cmd { color: var(--terminal-green); }
+  .output { color: #aaffaa; margin-left: 16px; }
+  .output-highlight { color: var(--xp-yellow); margin-left: 16px; }
+  .comment { color: var(--terminal-dim); }
+  .cursor {
+    display: inline-block;
+    width: 9px; height: 16px;
+    background: var(--terminal-green);
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ======= HEADER ======= */
+  .header-window {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .hero-content {
+    background: var(--terminal-bg);
+    padding: 30px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-content::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 50% 0%, rgba(0,255,65,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  }
+
+  .hero-tag {
+    color: var(--terminal-dim);
+    font-size: 13px;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-name {
+    font-family: 'VT323', monospace;
+    font-size: clamp(52px, 8vw, 96px);
+    color: var(--terminal-green);
+    text-shadow: 0 0 20px rgba(0,255,65,0.5), 0 0 40px rgba(0,255,65,0.2);
+    position: relative;
+    z-index: 2;
+    letter-spacing: 4px;
+    line-height: 1;
+    animation: glitch 4s infinite;
+  }
+
+  @keyframes glitch {
+    0%, 95%, 100% { text-shadow: 0 0 20px rgba(0,255,65,0.5), 0 0 40px rgba(0,255,65,0.2); transform: translate(0); }
+    96% { text-shadow: -2px 0 #ff0040, 2px 0 #00e5ff; transform: translate(2px, -1px); }
+    97% { text-shadow: 2px 0 #ff0040, -2px 0 #00e5ff; transform: translate(-2px, 1px); }
+    98% { text-shadow: 0 0 20px rgba(0,255,65,0.5); transform: translate(0); }
+  }
+
+  .hero-subtitle {
+    font-family: 'VT323', monospace;
+    font-size: 24px;
+    color: var(--xp-cyan);
+    margin-top: 10px;
+    position: relative;
+    z-index: 2;
+    letter-spacing: 2px;
+  }
+
+  .hero-badges {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+
+  .badge {
+    background: rgba(0,255,65,0.1);
+    border: 1px solid var(--terminal-green);
+    color: var(--terminal-green);
+    padding: 4px 12px;
+    font-size: 12px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    animation: fadein 0.5s ease;
+  }
+
+  /* ======= GRID LAYOUT ======= */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* ======= ABOUT SECTION ======= */
+  .about-content {
+    background: var(--terminal-bg);
+    padding: 20px;
+    color: var(--terminal-green);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .section-header {
+    color: var(--xp-yellow);
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--terminal-dim);
+    padding-bottom: 6px;
+  }
+
+  /* ======= SKILLS ======= */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+
+  .skill-group {
+    background: rgba(0,255,65,0.04);
+    border: 1px solid var(--terminal-dim);
+    padding: 12px;
+  }
+
+  .skill-group-title {
+    color: var(--xp-cyan);
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .skill-item {
+    margin-bottom: 8px;
+  }
+
+  .skill-name {
+    color: #aaffaa;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+
+  .skill-bar-bg {
+    background: rgba(255,255,255,0.07);
+    height: 8px;
+    border: 1px solid var(--terminal-dim);
+    overflow: hidden;
+  }
+
+  .skill-bar {
+    height: 100%;
+    background: linear-gradient(to right, var(--terminal-dim), var(--terminal-green));
+    box-shadow: 0 0 6px var(--terminal-green);
+    animation: growbar 1.5s ease forwards;
+    transform-origin: left;
+  }
+
+  @keyframes growbar {
+    from { width: 0 !important; }
+    to { }
+  }
+
+  /* ======= PROJECTS ======= */
+  .project-card {
+    background: var(--terminal-bg);
+    border: 1px solid var(--terminal-dim);
+    padding: 18px;
+    margin-bottom: 14px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .project-card:hover {
+    border-color: var(--terminal-green);
+    box-shadow: 0 0 16px rgba(0,255,65,0.15);
+  }
+
+  .project-card::before {
+    content: '> ';
+    position: absolute;
+    top: 18px; left: 8px;
+    color: var(--terminal-dim);
+    font-size: 13px;
+  }
+
+  .project-header {
+    padding-left: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .project-name {
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    color: var(--xp-yellow);
+    text-shadow: 0 0 8px rgba(255,229,0,0.3);
+  }
+
+  .project-company {
+    color: var(--xp-cyan);
+    font-size: 12px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid var(--xp-cyan);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  .project-desc {
+    padding-left: 16px;
+    color: #88cc88;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .project-footer {
+    padding-left: 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .project-link {
+    color: var(--terminal-green);
+    text-decoration: none;
+    font-size: 12px;
+    border: 1px solid var(--terminal-dim);
+    padding: 4px 12px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .project-link:hover {
+    background: var(--terminal-green);
+    color: black;
+    box-shadow: 0 0 10px rgba(0,255,65,0.4);
+  }
+
+  .project-tech {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tech-tag {
+    background: rgba(0,229,255,0.07);
+    border: 1px solid rgba(0,229,255,0.3);
+    color: var(--xp-cyan);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  /* ======= DB SECTION ======= */
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+
+  .db-card {
+    background: rgba(0,255,65,0.04);
+    border: 1px solid var(--terminal-dim);
+    padding: 14px 10px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .db-card:hover {
+    border-color: var(--xp-cyan);
+    background: rgba(0,229,255,0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,229,255,0.1);
+  }
+
+  .db-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .db-name {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--xp-cyan);
+  }
+
+  .db-type {
+    font-size: 10px;
+    color: var(--terminal-dim);
+    margin-top: 3px;
+  }
+
+  /* ======= CONTACT ======= */
+  .contact-terminal {
+    background: var(--terminal-bg);
+    padding: 20px;
+    color: var(--terminal-green);
+    font-size: 13px;
+  }
+
+  /* ======= SCANLINES OVERLAY ======= */
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.015) 3px, rgba(0,0,0,0.015) 4px);
+    pointer-events: none;
+    z-index: 99998;
+  }
+
+  /* ======= SCROLLBAR ======= */
+  ::-webkit-scrollbar { width: 14px; }
+  ::-webkit-scrollbar-track { background: var(--xp-gray2); border: 1px solid var(--xp-border-dark); }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to right, #d0cec6, #a8a49c);
+    border: 1px solid var(--xp-border-dark);
+  }
+  ::-webkit-scrollbar-button {
+    background: var(--xp-gray2);
+    border: 1px solid var(--xp-border-dark);
+    height: 14px;
+  }
+
+  /* Typing animation */
+  .typing-effect {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typing 2s steps(40, end) forwards;
+  }
+
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  .fade-in {
+    opacity: 0;
+    animation: fadein 0.6s ease forwards;
+  }
+
+  @keyframes fadein {
+    to { opacity: 1; }
+  }
+
+  .delay-1 { animation-delay: 0.2s; }
+  .delay-2 { animation-delay: 0.4s; }
+  .delay-3 { animation-delay: 0.6s; }
+  .delay-4 { animation-delay: 0.8s; }
+  .delay-5 { animation-delay: 1.0s; }
+  .delay-6 { animation-delay: 1.2s; }
+
+  /* XP-style tabs */
+  .xp-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 6px 6px 0 6px;
+    background: var(--xp-gray2);
+  }
+
+  .xp-tab {
+    background: linear-gradient(to bottom, #f0eeea, #d4d0c8);
+    border: 1px solid #a8a49c;
+    border-bottom: none;
+    padding: 4px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 3px 3px 0 0;
+    color: #333;
+    transition: all 0.1s;
+  }
+
+  .xp-tab.active {
+    background: var(--xp-gray);
+    border-color: #888;
+    padding-top: 6px;
+    margin-top: -2px;
+    font-weight: bold;
+    color: #000;
+  }
+
+  .xp-tab:hover:not(.active) { background: linear-gradient(to bottom, #fff, #e0dcd4); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .main-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 60px;
+  }
+
+  /* Progress rings for skills */
+  .skill-level {
+    color: var(--terminal-green);
+    font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<div class="main-container">
+
+  <!-- HEADER WINDOW -->
+  <div id="sec-header" class="window header-window fade-in">
+    <div class="window-titlebar">
+      <span class="window-icon">💻</span>
+      <span class="window-title">devDann.exe — Portfolio v2.0</span>
+      <div class="window-controls">
+        <div class="win-btn minimize">_</div>
+        <div class="win-btn maximize">□</div>
+        <div class="win-btn close">✕</div>
+      </div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag">
+        <span class="comment">// Initializing portfolio... done.</span>
+      </div>
+      <div class="hero-name">devDann</div>
+      <div class="hero-subtitle">Full Stack Developer &amp; Automation Engineer</div>
+      <div class="hero-badges">
+        <span class="badge fade-in delay-1">⚡ Backend</span>
+        <span class="badge fade-in delay-2">🌐 Frontend</span>
+        <span class="badge fade-in delay-3">🤖 Automatización</span>
+        <span class="badge fade-in delay-4">🗄️ Bases de Datos</span>
+        <span class="badge fade-in delay-5">☕ Java + Spring</span>
+        <span class="badge fade-in delay-6">🐍 Python</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL ABOUT WINDOW -->
+  <div id="sec-about" class="window fade-in delay-1">
+    <div class="window-titlebar">
+      <span class="window-icon">📄</span>
+      <span class="window-title">cmd.exe — about.bat</span>
+      <div class="window-controls">
+        <div class="win-btn minimize">_</div>
+        <div class="win-btn maximize">□</div>
+        <div class="win-btn close">✕</div>
+      </div>
+    </div>
+    <div class="window-body" style="padding:0;">
+      <div class="terminal">
+        <div class="terminal-line"><span class="prompt">C:\Users\devDann&gt;</span> <span class="cmd">about --me</span></div>
+        <div class="terminal-line comment">&#47;&#47; Loading profile...</div>
+        <br>
+        <div class="terminal-line"><span class="output-highlight">╔══════════════════════════════════════════════╗</span></div>
+        <div class="terminal-line"><span class="output-highlight">║           DEVELOPER PROFILE — devDann       ║</span></div>
+        <div class="terminal-line"><span class="output-highlight">╚══════════════════════════════════════════════╝</span></div>
+        <br>
+        <div class="terminal-line"><span class="output">► Nombre       : <span style="color:var(--xp-yellow)">Daniel — devDann</span></span></div>
+        <div class="terminal-line"><span class="output">► Formación    : <span style="color:var(--xp-yellow)">Campuslands — Programación Full Stack</span></span></div>
+        <div class="terminal-line"><span class="output">► Especialidad : <span style="color:var(--xp-yellow)">Backend · Automatización · APIs REST</span></span></div>
+        <div class="terminal-line"><span class="output">► Stack        : <span style="color:var(--xp-yellow)">Java, Python, JavaScript, HTML/CSS</span></span></div>
+        <div class="terminal-line"><span class="output">► Databases    : <span style="color:var(--xp-yellow)">MySQL, PostgreSQL</span></span></div>
+        <br>
+        <div class="terminal-line comment">&#47;&#47; Descripción personal</div>
+        <div class="terminal-line"><span class="output">Desarrollador apasionado por construir soluciones robustas</span></div>
+        <div class="terminal-line"><span class="output">y escalables. Me especializo en el desarrollo backend con</span></div>
+        <div class="terminal-line"><span class="output">Java + Spring Boot y automatización con Python, creando</span></div>
+        <div class="terminal-line"><span class="output">sistemas que optimizan procesos y generan valor real.</span></div>
+        <br>
+        <div class="terminal-line"><span class="prompt">C:\Users\devDann&gt;</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILLS WINDOW -->
+  <div id="sec-skills" class="window fade-in delay-2">
+    <div class="window-titlebar">
+      <span class="window-icon">🛠️</span>
+      <span class="window-title">skills.exe — Lenguajes &amp; Tecnologías</span>
+      <div class="window-controls">
+        <div class="win-btn minimize">_</div>
+        <div class="win-btn maximize">□</div>
+        <div class="win-btn close">✕</div>
+      </div>
+    </div>
+    <div class="window-body" style="padding:0;">
+      <div class="xp-tabs">
+        <div class="xp-tab active" onclick="switchTab(this,'tab-langs')">Lenguajes</div>
+        <div class="xp-tab" onclick="switchTab(this,'tab-frameworks')">Frameworks</div>
+        <div class="xp-tab" onclick="switchTab(this,'tab-db')">Bases de Datos</div>
+        <div class="xp-tab" onclick="switchTab(this,'tab-auto')">Automatización</div>
+      </div>
+      <div class="terminal" style="border-top:none;">
+
+        <!-- LENGUAJES TAB -->
+        <div id="tab-langs" class="tab-content active">
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cmd">list --languages</span></div>
+          <br>
+          <div class="skills-grid">
+            <div class="skill-group">
+              <div class="skill-group-title">☕ Java</div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Core Java</span><span class="skill-level">████████░░ 80%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:80%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>OOP &amp; Design Patterns</span><span class="skill-level">███████░░░ 70%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:70%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Spring Boot</span><span class="skill-level">███████░░░ 75%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:75%"></div></div>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-title">🐍 Python</div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Python Core</span><span class="skill-level">████████░░ 82%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:82%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Scripting &amp; CLI</span><span class="skill-level">████████░░ 80%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:80%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Automatización</span><span class="skill-level">█████████░ 85%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:85%"></div></div>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-title">🌐 JavaScript</div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Vanilla JS</span><span class="skill-level">███████░░░ 73%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:73%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>DOM Manipulation</span><span class="skill-level">███████░░░ 70%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:70%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Fetch API / REST</span><span class="skill-level">████████░░ 78%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:78%"></div></div>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-title">🎨 HTML &amp; CSS</div>
+              <div class="skill-item">
+                <div class="skill-name"><span>HTML5 Semántico</span><span class="skill-level">█████████░ 88%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:88%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>CSS3 / Animaciones</span><span class="skill-level">████████░░ 80%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:80%"></div></div>
+              </div>
+              <div class="skill-item">
+                <div class="skill-name"><span>Responsive Design</span><span class="skill-level">████████░░ 82%</span></div>
+                <div class="skill-bar-bg"><div class="skill-bar" style="width:82%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FRAMEWORKS TAB -->
+        <div id="tab-frameworks" class="tab-content">
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cmd">list --frameworks</span></div>
+          <br>
+          <div class="terminal-line"><span class="output-highlight">[ Spring Framework Ecosystem ]</span></div>
+          <br>
+          <div class="terminal-line"><span class="output">► Spring Boot     — Microservicios y APIs REST</span></div>
+          <div class="terminal-line"><span class="output">► Spring MVC      — Arquitectura web MVC</span></div>
+          <div class="terminal-line"><span class="output">► Spring Data JPA — ORM y gestión de persistencia</span></div>
+          <div class="terminal-line"><span class="output">► Spring Security  — Autenticación y autorización</span></div>
+          <br>
+          <div class="terminal-line"><span class="output-highlight">[ Python Ecosystem ]</span></div>
+          <br>
+          <div class="terminal-line"><span class="output">► os / sys         — Interacción con el sistema</span></div>
+          <div class="terminal-line"><span class="output">► schedule         — Automatización de tareas</span></div>
+          <div class="terminal-line"><span class="output">► random / secrets — Lógica probabilística</span></div>
+          <div class="terminal-line"><span class="output">► mysql-connector  — Conexión con bases de datos</span></div>
+          <br>
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cursor"></span></div>
+        </div>
+
+        <!-- DB TAB -->
+        <div id="tab-db" class="tab-content">
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cmd">list --databases</span></div>
+          <br>
+          <div class="db-grid">
+            <div class="db-card">
+              <div class="db-icon">🐬</div>
+              <div class="db-name">MySQL</div>
+              <div class="db-type">Relacional · SQL</div>
+            </div>
+            <div class="db-card">
+              <div class="db-icon">🐘</div>
+              <div class="db-name">PostgreSQL</div>
+              <div class="db-type">Relacional Avanzado</div>
+            </div>
+            <div class="db-card">
+              <div class="db-icon">📊</div>
+              <div class="db-name">SQL</div>
+              <div class="db-type">Queries · Joins · Indexes</div>
+            </div>
+            <div class="db-card">
+              <div class="db-icon">🔄</div>
+              <div class="db-name">JPA / ORM</div>
+              <div class="db-type">Object Relational Mapping</div>
+            </div>
+          </div>
+          <br>
+          <div class="terminal-line"><span class="output">► DDL, DML, DCL  — Control total sobre esquemas</span></div>
+          <div class="terminal-line"><span class="output">► Stored Procedures, Triggers, Views</span></div>
+          <div class="terminal-line"><span class="output">► Optimización de queries e índices</span></div>
+          <br>
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cursor"></span></div>
+        </div>
+
+        <!-- AUTO TAB -->
+        <div id="tab-auto" class="tab-content">
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cmd">python run_automation.py</span></div>
+          <br>
+          <div class="terminal-line comment">&#47;&#47; Módulos de automatización activos:</div>
+          <br>
+          <div class="terminal-line"><span class="output-highlight">┌─────────────────────────────────────────────┐</span></div>
+          <div class="terminal-line"><span class="output-highlight">│  AUTOMATIZACIÓN CON PYTHON                  │</span></div>
+          <div class="terminal-line"><span class="output-highlight">└─────────────────────────────────────────────┘</span></div>
+          <br>
+          <div class="terminal-line"><span class="output">► Automatización de procesos repetitivos</span></div>
+          <div class="terminal-line"><span class="output">► Scripts de generación de datos y simulaciones</span></div>
+          <div class="terminal-line"><span class="output">► Automatización de reportes y estadísticas</span></div>
+          <div class="terminal-line"><span class="output">► Bots y tareas programadas (cron-like)</span></div>
+          <div class="terminal-line"><span class="output">► Procesamiento de archivos y datos en lote</span></div>
+          <div class="terminal-line"><span class="output">► Integración con APIs y sistemas externos</span></div>
+          <br>
+          <div class="terminal-line comment">&#47;&#47; Status: All modules loaded ✓</div>
+          <div class="terminal-line"><span class="prompt">C:\Skills&gt;</span> <span class="cursor"></span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS WINDOW -->
+  <div id="sec-projects" class="window fade-in delay-3">
+    <div class="window-titlebar">
+      <span class="window-icon">📁</span>
+      <span class="window-title">projects.exe — Proyectos Desarrollados</span>
+      <div class="window-controls">
+        <div class="win-btn minimize">_</div>
+        <div class="win-btn maximize">□</div>
+        <div class="win-btn close">✕</div>
+      </div>
+    </div>
+    <div class="window-body" style="padding:0;">
+      <div class="terminal">
+        <div class="terminal-line"><span class="prompt">C:\Projects&gt;</span> <span class="cmd">ls --details --all</span></div>
+        <div class="terminal-line comment">&#47;&#47; Cargando proyectos... 2 encontrados.</div>
+        <br>
+
+        <!-- PROJECT 1 -->
+        <div class="project-card">
+          <div class="project-header">
+            <span class="project-name">🎱 Loteria Virtual</span>
+            <span class="project-company">Campuslands</span>
+          </div>
+          <div class="project-desc">
+            Desarrollo de aplicación completamente en Python tipo lotería. Permite a los usuarios
+            comprar boletos para participar en juegos de lotería probando su suerte. El sistema
+            soporta simulaciones ilimitadas de boletas y juegos, con gestión de jugadores,
+            control de probabilidades y estadísticas de resultados en tiempo real.
+          </div>
+          <div class="project-footer">
+            <a class="project-link" href="https://github.com/Dxnxxl06/Proyecto_Python_Montoya_Sebastian_Plazas_Daniel.git" target="_blank">
+              <span>⬡</span> Ver en GitHub
+            </a>
+            <div class="project-tech">
+              <span class="tech-tag">Python</span>
+              <span class="tech-tag">OOP</span>
+              <span class="tech-tag">Simulación</span>
+              <span class="tech-tag">Probabilidad</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 2 -->
+        <div class="project-card">
+          <div class="project-header">
+            <span class="project-name">💳 API CrediYa</span>
+            <span class="project-company">Campuslands</span>
+          </div>
+          <div class="project-desc">
+            CrediYa es una aplicación robusta desarrollada en Java diseñada para automatizar y
+            optimizar la administración de préstamos financieros. El sistema gestiona eficientemente
+            el ciclo de vida completo de un crédito: desde el registro de clientes hasta el
+            seguimiento de pagos y estados de cuenta, garantizando la integridad de los datos
+            mediante una arquitectura escalable y orientada a microservicios.
+          </div>
+          <div class="project-footer">
+            <a class="project-link" href="https://github.com/Dxnxxl06/CrediYa_Java.git" target="_blank">
+              <span>⬡</span> Ver en GitHub
+            </a>
+            <div class="project-tech">
+              <span class="tech-tag">Java</span>
+              <span class="tech-tag">Spring Boot</span>
+              <span class="tech-tag">REST API</span>
+              <span class="tech-tag">MySQL</span>
+              <span class="tech-tag">JPA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal-line"><span class="prompt">C:\Projects&gt;</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT WINDOW -->
+  <div id="sec-contact" class="window fade-in delay-4">
+    <div class="window-titlebar">
+      <span class="window-icon">📡</span>
+      <span class="window-title">contact.exe — Contacto</span>
+      <div class="window-controls">
+        <div class="win-btn minimize">_</div>
+        <div class="win-btn maximize">□</div>
+        <div class="win-btn close">✕</div>
+      </div>
+    </div>
+    <div class="window-body" style="padding:0;">
+      <div class="terminal contact-terminal">
+        <div class="terminal-line"><span class="prompt">C:\devDann&gt;</span> <span class="cmd">ping --contact</span></div>
+        <br>
+        <div class="terminal-line"><span class="output-highlight">╔═══════════════════════════════════╗</span></div>
+        <div class="terminal-line"><span class="output-highlight">║   ¿Tienes un proyecto?            ║</span></div>
+        <div class="terminal-line"><span class="output-highlight">║   Let's build something great 🚀  ║</span></div>
+        <div class="terminal-line"><span class="output-highlight">╚═══════════════════════════════════╝</span></div>
+        <br>
+        <div class="terminal-line"><span class="output">► GitHub  : <a href="https://github.com/Dxnxxl06" target="_blank" style="color:var(--xp-cyan);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--xp-cyan)'">github.com/Dxnxxl06</a></span></div>
+        <div class="terminal-line"><span class="output">► Gmail   : <a href="mailto:danielplazas1929@gmail.com" style="color:var(--xp-cyan);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--xp-cyan)'">danielplazas1929@gmail.com</a></span></div>
+        <div class="terminal-line"><span class="output">► Status  : <span style="color:var(--terminal-green)">● Open to work</span></span></div>
+        <div class="terminal-line"><span class="output">► Looking : Proyectos Backend · APIs · Automatización</span></div>
+        <br>
+        <div class="terminal-line comment">&#47;&#47; "El código limpio no se escribe, se refactoriza."</div>
+        <div class="terminal-line"><span class="prompt">C:\devDann&gt;</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-container -->
+
+<!-- TASKBAR -->
+<div class="taskbar">
+  <div class="start-btn" onclick="scrollToSection('sec-header')">▶ Start</div>
+  <div class="taskbar-items">
+    <div class="taskbar-item" id="btn-header" onclick="scrollToSection('sec-header')">💻 devDann.exe</div>
+    <div class="taskbar-item" id="btn-about"  onclick="scrollToSection('sec-about')">📄 about.bat</div>
+    <div class="taskbar-item" id="btn-skills" onclick="scrollToSection('sec-skills')">🛠️ skills.exe</div>
+    <div class="taskbar-item" id="btn-projects" onclick="scrollToSection('sec-projects')">📁 projects.exe</div>
+    <div class="taskbar-item" id="btn-contact" onclick="scrollToSection('sec-contact')">📡 contact.exe</div>
+  </div>
+  <div class="taskbar-clock" id="clock">00:00</div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('clock').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Tabs
+  function switchTab(el, tabId) {
+    document.querySelectorAll('.xp-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  // Scroll to section with smooth behavior + re-show if hidden
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // If section was closed, restore it
+    el.style.display = '';
+    const body = el.querySelector('.window-body');
+    if (body) body.style.display = '';
+    // Smooth scroll
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Highlight active taskbar button
+    setActiveBtn(id);
+  }
+
+  // Map section id → button id
+  const sectionBtnMap = {
+    'sec-header':   'btn-header',
+    'sec-about':    'btn-about',
+    'sec-skills':   'btn-skills',
+    'sec-projects': 'btn-projects',
+    'sec-contact':  'btn-contact'
+  };
+
+  function setActiveBtn(sectionId) {
+    document.querySelectorAll('.taskbar-item').forEach(b => b.classList.remove('taskbar-active'));
+    const btnId = sectionBtnMap[sectionId];
+    if (btnId) {
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.add('taskbar-active');
+    }
+  }
+
+  // Auto-highlight taskbar button based on scroll position
+  const sections = ['sec-header','sec-about','sec-skills','sec-projects','sec-contact'];
+  window.addEventListener('scroll', () => {
+    let current = sections[0];
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= 80) current = id;
+    });
+    setActiveBtn(current);
+  }, { passive: true });
+
+  // Window close / minimize buttons
+  document.querySelectorAll('.win-btn.close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.window').style.display = 'none';
+    });
+  });
+
+  document.querySelectorAll('.win-btn.minimize').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const body = btn.closest('.window').querySelector('.window-body');
+      if (body) body.style.display = body.style.display === 'none' ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
